@@ -1,0 +1,227 @@
+{
+  "datasets": [
+    {
+      "name": "best_year_by_series",
+      "displayName": "Best Year by BLS Series",
+      "config": {
+        "version": "1.1",
+        "source": "WITH quarterly AS (\n  SELECT series_id, year, SUM(value) AS yearly_total\n  FROM workspace.default.gold_fact_observations\n  WHERE period IN ('Q01','Q02','Q03','Q04')\n  GROUP BY series_id, year\n),\nranked AS (\n  SELECT series_id, year, yearly_total,\n         ROW_NUMBER() OVER (PARTITION BY series_id ORDER BY yearly_total DESC, year DESC) AS rn\n  FROM quarterly\n)\nSELECT r.series_id,\n       r.year AS best_year,\n       r.yearly_total AS best_year_total,\n       s.series_title,\n       s.sector_name,\n       s.measure_text,\n       s.duration_text,\n       s.seasonal_text\nFROM ranked r\nLEFT JOIN workspace.default.gold_dim_series s ON s.series_id = r.series_id\nWHERE r.rn = 1\nORDER BY r.series_id",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "displayName": "Count",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "23bc3a73",
+      "displayName": "Page 1",
+      "layout": [
+        {
+          "widget": {
+            "name": "series_count",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "best_year_by_series",
+                  "fields": [
+                    {
+                      "name": "measure(count)",
+                      "expression": "MEASURE(`count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Series with Quarterly Data"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(count)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "best_year_distribution",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "best_year_by_series",
+                  "fields": [
+                    {
+                      "name": "best_year",
+                      "expression": "`best_year`"
+                    },
+                    {
+                      "name": "measure(count)",
+                      "expression": "MEASURE(`count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Series Count by Best Year"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "best_year",
+                  "displayName": "best_year",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(count)",
+                  "displayName": "count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "best_year",
+                  "displayName": "best_year",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 8,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "best_year_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "best_year_by_series",
+                  "fields": [
+                    {
+                      "name": "series_title",
+                      "expression": "`series_title`"
+                    },
+                    {
+                      "name": "sector_name",
+                      "expression": "`sector_name`"
+                    },
+                    {
+                      "name": "measure_text",
+                      "expression": "`measure_text`"
+                    },
+                    {
+                      "name": "best_year",
+                      "expression": "`best_year`"
+                    },
+                    {
+                      "name": "best_year_total",
+                      "expression": "`best_year_total`"
+                    },
+                    {
+                      "name": "series_id",
+                      "expression": "`series_id`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Best Year by Series (sum of quarterly values)"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "series_title"
+                  },
+                  {
+                    "fieldName": "sector_name"
+                  },
+                  {
+                    "fieldName": "measure_text"
+                  },
+                  {
+                    "fieldName": "best_year"
+                  },
+                  {
+                    "fieldName": "best_year_total"
+                  },
+                  {
+                    "fieldName": "series_id"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 12,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
