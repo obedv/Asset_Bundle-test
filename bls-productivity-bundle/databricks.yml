@@ -1,0 +1,52 @@
+bundle:
+  name: bls-productivity
+
+variables:
+  catalog_name:
+    description: Catalog where the pipeline publishes bronze/silver/gold tables
+    default: workspace
+  schema_name:
+    description: Schema where the pipeline publishes tables
+    default: default
+  warehouse_id:
+    description: SQL warehouse ID used by the deployed dashboards
+
+resources:
+  pipelines:
+    bls_productivity_pipeline:
+      name: bls-productivity-pipeline-${bundle.target}
+      catalog: ${var.catalog_name}
+      schema: ${var.schema_name}
+      serverless: true
+      photon: true
+      edition: ADVANCED
+      channel: CURRENT
+      libraries:
+        - glob:
+            include: src/transformations/**
+
+  dashboards:
+    us_population_statistics:
+      display_name: US Population Statistics 2013-2018
+      file_path: src/dashboards/us_population_statistics_2013_2018.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog_name}
+      dataset_schema: ${var.schema_name}
+    bls_best_year_by_series:
+      display_name: BLS Best Year by Series
+      file_path: src/dashboards/bls_best_year_by_series.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog_name}
+      dataset_schema: ${var.schema_name}
+    bls_prs30006032_q01_vs_population:
+      display_name: BLS Manufacturing Weekly Hours Q01 vs US Population
+      file_path: src/dashboards/bls_prs30006032_q01_vs_population.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog_name}
+      dataset_schema: ${var.schema_name}
+
+targets:
+  dev:
+    default: true
+  prod:
+    mode: production

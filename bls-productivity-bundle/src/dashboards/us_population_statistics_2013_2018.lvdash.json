@@ -1,0 +1,294 @@
+{
+  "datasets": [
+    {
+      "name": "fa57308a",
+      "displayName": "Population Statistics Summary From Recent Years",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT avg(population)      AS mean_population,\r\n       stddev(population)   AS sample_stddev,\r\n       stddev_pop(population) AS population_stddev\r\nFROM workspace.default.silver_population\r\nWHERE year BETWEEN 2013 AND 2018",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "displayName": "Count",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all"
+          }
+        ]
+      }
+    },
+    {
+      "name": "65aa5aea",
+      "displayName": "gold_dim_series",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.default.gold_dim_series",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "02c0685c",
+      "displayName": "gold_fact_observations",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.default.gold_fact_observations",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "d7c7469f",
+      "displayName": "gold_population",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.default.gold_population",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "f9b689c3",
+      "displayName": "Untitled page",
+      "layout": [
+        {
+          "widget": {
+            "name": "mean_population",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "fa57308a",
+                  "fields": [
+                    {
+                      "name": "avg(mean_population)",
+                      "expression": "AVG(`mean_population`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Mean Annual US Population (2013-2018)"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(mean_population)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "sample_stddev",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "fa57308a",
+                  "fields": [
+                    {
+                      "name": "avg(sample_stddev)",
+                      "expression": "AVG(`sample_stddev`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Sample Std Deviation"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(sample_stddev)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "population_stddev",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "fa57308a",
+                  "fields": [
+                    {
+                      "name": "avg(population_stddev)",
+                      "expression": "AVG(`population_stddev`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Population Std Deviation"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(population_stddev)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "pop_stats_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "fa57308a",
+                  "fields": [
+                    {
+                      "name": "mean_population",
+                      "expression": "`mean_population`"
+                    },
+                    {
+                      "name": "sample_stddev",
+                      "expression": "`sample_stddev`"
+                    },
+                    {
+                      "name": "population_stddev",
+                      "expression": "`population_stddev`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Population Statistics Detail (n = 6 years)",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "mean_population"
+                  },
+                  {
+                    "fieldName": "sample_stddev"
+                  },
+                  {
+                    "fieldName": "population_stddev"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 12,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
